@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cartoon Identifier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --ink: #22223b;
+      --paper: #fffdf7;
+      --yellow: #ffd93d;
+      --orange: #ff8e3c;
+      --pink: #ff6b9d;
+      --sky: #4cc9f0;
+      --mint: #43d9a2;
+      --lavender: #9b8cff;
+      --red: #ff595e;
+      --shadow: 6px 6px 0 var(--ink);
+      --shadow-sm: 4px 4px 0 var(--ink);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background-color: #fff6cc;
+      background-image:
+        radial-gradient(circle at 12% 16%, rgba(255, 107, 157, 0.25) 0 8%, transparent 8.5%),
+        radial-gradient(circle at 88% 14%, rgba(76, 201, 240, 0.28) 0 10%, transparent 10.5%),
+        radial-gradient(circle at 82% 84%, rgba(67, 217, 162, 0.26) 0 9%, transparent 9.5%),
+        radial-gradient(circle at 14% 86%, rgba(155, 140, 255, 0.24) 0 11%, transparent 11.5%),
+        radial-gradient(rgba(34, 34, 59, 0.08) 1.6px, transparent 1.6px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+      padding: 24px 16px 56px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* Hero header */
+    .hero {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: var(--mint);
+      border: 3px solid var(--ink);
+      box-shadow: var(--shadow-sm);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      transform: rotate(-1.5deg);
+    }
+
+    h1 {
+      font-family: "Fredoka", "Comic Sans MS", system-ui, sans-serif;
+      font-size: clamp(2.2rem, 6vw, 3.6rem);
+      line-height: 1.05;
+      margin: 0 0 10px;
+      color: var(--pink);
+      text-shadow:
+        -3px -3px 0 var(--ink),
+         3px -3px 0 var(--ink),
+        -3px  3px 0 var(--ink),
+         3px  3px 0 var(--ink),
+         5px  6px 0 var(--ink);
+      letter-spacing: 0.01em;
+    }
+
+    .hero-accent {
+      color: var(--yellow);
+    }
+
+    .subtitle {
+      max-width: 600px;
+      margin: 0 auto;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #343456;
+    }
+
+    /* Main panel */
+    .panel {
+      background: var(--paper);
+      border: 4px solid var(--ink);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 28px;
+    }
+
+    .upload-zone {
+      border: 3px dashed var(--ink);
+      border-radius: 20px;
+      background: #f0fbff;
+      padding: 28px 20px;
+      text-align: center;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .upload-zone.dragover {
+      background: #fff3b0;
+      transform: scale(1.01);
+    }
+
+    .upload-icon {
+      font-size: 2.8rem;
+      line-height: 1;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .upload-title {
+      font-family: "Fredoka", system-ui, sans-serif;
+      font-size: 1.35rem;
+      margin: 0 0 6px;
+    }
+
+    .upload-hint {
+      margin: 0 0 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #4f5070;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      font-family: "Fredoka", system-ui, sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      padding: 12px 24px;
+      cursor: pointer;
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .btn-upload {
+      background: var(--sky);
+    }
+
+    .btn-identify {
+      background: var(--yellow);
+      font-size: 1.15rem;
+      padding: 13px 30px;
+    }
+
+    .btn-clear {
+      background: #ffe3ec;
+    }
+
+    /* Preview area */
+    .preview-box {
+      display: none;
+      margin-top: 22px;
+      background: #fff9e6;
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .preview-box.visible {
+      display: block;
+    }
+
+    .preview-label {
+      font-family: "Fredoka", system-ui, sans-serif;
+      font-size: 1.1rem;
+      margin: 0 0 12px;
+      color: var(--orange);
+    }
+
+    .preview-img {
+      max-width: 100%;
+      max-height: 360px;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: var(--shadow-sm);
+      background: #ffffff;
+      object-fit: contain;
+    }
+
+    .file-meta {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #4f5070;
+      word-break: break-word;
+    }
+
+    .privacy-note {
+      margin: 14px 0 0;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #4f5070;
+    }
+
+    /* Status & error banners */
+    .alert {
+      display: none;
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: var(--shadow-sm);
+      padding: 14px 18px;
+      margin-top: 18px;
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .alert.visible {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .alert-error {
+      background: #ffd6d8;
+      color: #5c0f14;
+    }
+
+    .alert-loading {
+      background: #e6e1ff;
+      color: var(--ink);
+      justify-content: center;
+    }
+
+    .spinner {
+      width: 22px;
+      height: 22px;
+      border: 4px solid rgba(34, 34, 59, 0.2);
+      border-top-color: var(--ink);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Results section */
+    .results {
+      display: none;
+    }
+
+    .results.visible {
+      display: block;
+    }
+
+    .results-heading {
+      font-family: "Fredoka", system-ui, sans-serif;
+      font-size: 1.9rem;
+      text-align: center;
+      margin: 0 0 18px;
+      color: var(--lavender);
+      text-shadow:
+        -2px -2px 0 var(--ink),
+         2px -2px 0 var(--ink),
+        -2px  2px 0 var(--ink),
+         2px  2px 0 var(--ink),
+         3px  4px 0 var(--ink);
+    }
+
+    .status-banner {
+      border: 4px solid var(--ink);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 18px 22px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .status-banner.cartoon {
+      background: #c8f7dc;
+    }
+
+    .status-banner.not-cartoon {
+      background: #ffe5b4;
+    }
+
+    .status-banner-title {
+      font-family: "Fredoka", system-ui, sans-serif;
+      font-size: 1.45rem;
+      margin: 0;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .result-card {
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .result-card.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .card-header {
+      padding: 10px 16px;
+      border-bottom: 3px solid var(--ink);
+      font-family: "Fredoka", system-ui, sans-serif;
+      font-size: 1.08rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-body {
+      padding: 14px 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Card accent colours */
+    .c-yellow { background: #fff099; }
+    .c-mint { background: #b8f2d8; }
+    .c-sky { background: #bcebff; }
+    .c-pink { background: #ffc9dd; }
+    .c-lavender { background: #dcd4ff; }
+    .c-orange { background: #ffd2b3; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      font-family: "Fredoka", system-ui, sans-serif;
+      font-size: 0.98rem;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .badge-yes { background: var(--mint); }
+    .badge-no { background: var(--orange); }
+    .badge-high { background: var(--mint); }
+    .badge-medium { background: var(--yellow); }
+    .badge-low { background: #ffadad; }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      background: #ffffff;
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .clue-list {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .clue-list li {
+      margin-bottom: 6px;
+    }
+
+    .clue-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 680px) {
+      body {
+        padding: 16px 12px 44px;
+      }
+
+      .panel {
+        padding: 16px;
+      }
+
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <div class="hero-badge">Fun AI Cartoon Spotter</div>
+      <h1>Cartoon <span class="hero-accent">Identifier</span></h1>
+      <p class="subtitle">
+        Upload a picture to discover if it shows a cartoon, spot real visual clues, and read playful character cards!
+      </p>
+    </header>
+
+    <section class="panel" aria-label="Image Upload">
+      <div class="upload-zone" id="uploadZone">
+        <span class="upload-icon" aria-hidden="true">🎨</span>
+        <h2 class="upload-title">Pick an Image to Check</h2>
+        <p class="upload-hint">
+          Supports JPG, PNG, or WEBP • Maximum {{ max_size_mb }} MB • Drag &amp; drop also works
+        </p>
+
+        <input
+          type="file"
+          id="imageInput"
+          accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+        />
+
+        <label for="imageInput" class="btn btn-upload">
+          📁 Upload Image
+        </label>
+      </div>
+
+      <div class="preview-box" id="previewBox">
+        <p class="preview-label">Image Preview</p>
+        <img id="previewImage" class="preview-img" alt="Selected upload preview" />
+        <div id="fileMeta" class="file-meta"></div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-identify" id="identifyBtn" disabled>
+          🔍 Identify Cartoon
+        </button>
+        <button type="button" class="btn btn-clear" id="clearBtn" style="display: none;">
+          ✖ Clear
+        </button>
+      </div>
+
+      <p class="privacy-note">
+        🔒 Photos are resized and stripped of hidden metadata (including GPS) in memory and are never saved permanently.
+      </p>
+
+      <div class="alert alert-error" id="errorBanner" role="alert">
+        <span aria-hidden="true">⚠️</span>
+        <span id="errorMessage"></span>
+      </div>
+
+      <div class="alert alert-loading" id="loadingBanner" role="status" aria-live="polite">
+        <div class="spinner" aria-hidden="true"></div>
+        <span>Cleaning image metadata and asking Gemini to inspect it...</span>
+      </div>
+    </section>
+
+    <section class="results" id="resultsSection" aria-label="Identification Results">
+      <h2 class="results-heading">Identification Results</h2>
+      <div class="status-banner" id="statusBanner">
+        <p class="status-banner-title" id="statusBannerTitle"></p>
+        <span class="badge" id="statusBannerConfidence"></span>
+      </div>
+      <div class="cards-grid" id="cardsGrid"></div>
+    </section>
+  </main>
+
+  <script>
+    const MAX_BYTES = {{ max_size_mb }} * 1024 * 1024;
+    const ALLOWED_EXTS = [".jpg", ".jpeg", ".png", ".webp"];
+
+    const uploadZone = document.getElementById("uploadZone");
+    const imageInput = document.getElementById("imageInput");
+    const previewBox = document.getElementById("previewBox");
+    const previewImage = document.getElementById("previewImage");
+    const fileMeta = document.getElementById("fileMeta");
+    const identifyBtn = document.getElementById("identifyBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const errorBanner = document.getElementById("errorBanner");
+    const errorMessage = document.getElementById("errorMessage");
+    const loadingBanner = document.getElementById("loadingBanner");
+    const resultsSection = document.getElementById("resultsSection");
+    const statusBanner = document.getElementById("statusBanner");
+    const statusBannerTitle = document.getElementById("statusBannerTitle");
+    const statusBannerConfidence = document.getElementById("statusBannerConfidence");
+    const cardsGrid = document.getElementById("cardsGrid");
+
+    let selectedFile = null;
+    let previewUrl = null;
+
+    // Exact display order matching the Pydantic model
+    const FIELD_CONFIG = [
+      { key: "clues", label: "Clues", icon: "🕵️", color: "c-yellow", full: true, type: "bullets" },
+      { key: "is_cartoon", label: "Is Cartoon?", icon: "🎬", color: "c-mint", type: "bool" },
+      { key: "what_it_shows", label: "What It Shows", icon: "👀", color: "c-sky", type: "text" },
+      { key: "cartoon_type", label: "Cartoon Type", icon: "✏️", color: "c-pink", type: "text" },
+      { key: "name", label: "Name", icon: "⭐", color: "c-lavender", type: "text" },
+      { key: "characters", label: "Characters", icon: "🦸", color: "c-orange", type: "chips" },
+      { key: "confidence", label: "Confidence", icon: "🎯", color: "c-yellow", type: "confidence" },
+      { key: "description", label: "Description", icon: "📝", color: "c-sky", full: true, type: "text" },
+      { key: "appearance", label: "Appearance", icon: "✨", color: "c-pink", type: "text" },
+      { key: "colours", label: "Colours", icon: "🎨", color: "c-mint", type: "chips" },
+      { key: "setting", label: "Setting", icon: "🌍", color: "c-orange", type: "text" },
+      { key: "possible_origin", label: "Possible Origin", icon: "📚", color: "c-lavender", type: "text" }
+    ];
+
+    function showError(message) {
+      errorMessage.textContent = message;
+      errorBanner.classList.add("visible");
+    }
+
+    function hideError() {
+      errorMessage.textContent = "";
+      errorBanner.classList.remove("visible");
+    }
+
+    function setLoading(isLoading) {
+      loadingBanner.classList.toggle("visible", isLoading);
+      identifyBtn.disabled = isLoading || !selectedFile;
+      clearBtn.disabled = isLoading;
+    }
+
+    function revokePreviewUrl() {
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+      }
+    }
+
+    function resetSelection() {
+      selectedFile = null;
+      imageInput.value = "";
+      revokePreviewUrl();
+      previewImage.removeAttribute("src");
+      previewBox.classList.remove("visible");
+      clearBtn.style.display = "none";
+      identifyBtn.disabled = true;
+      resultsSection.classList.remove("visible");
+      cardsGrid.textContent = "";
+      hideError();
+    }
+
+    function formatFileSize(bytes) {
+      if (bytes < 1024 * 1024) {
+        return `${(bytes / 1024).toFixed(1)} KB`;
+      }
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function validateFile(file) {
+      if (!file) {
+        return "Please choose an image file.";
+      }
+      const lowerName = (file.name || "").toLowerCase();
+      const hasValidExt = ALLOWED_EXTS.some((ext) => lowerName.endsWith(ext));
+      if (!hasValidExt) {
+        return "Unsupported file type. Please upload a JPG, PNG, or WEBP image.";
+      }
+      if (file.size > MAX_BYTES) {
+        return `This image is larger than {{ max_size_mb }} MB (${formatFileSize(file.size)}). Please pick a smaller image.`;
+      }
+      if (file.size === 0) {
+        return "This file is empty. Please choose a valid image.";
+      }
+      return null;
+    }
+
+    function handleFileSelected(file) {
+      hideError();
+      resultsSection.classList.remove("visible");
+      cardsGrid.textContent = "";
+
+      const validationError = validateFile(file);
+      if (validationError) {
+        resetSelection();
+        showError(validationError);
+        return;
+      }
+
+      revokePreviewUrl();
+      selectedFile = file;
+      previewUrl = URL.createObjectURL(file);
+      previewImage.src = previewUrl;
+      fileMeta.textContent = `${file.name} • ${formatFileSize(file.size)}`;
+      previewBox.classList.add("visible");
+      clearBtn.style.display = "inline-flex";
+      identifyBtn.disabled = false;
+    }
+
+    function confidenceBadgeClass(level) {
+      if (level === "High") return "badge-high";
+      if (level === "Medium") return "badge-medium";
+      return "badge-low";
+    }
+
+    function renderResults(data) {
+      const isCartoon = Boolean(data.is_cartoon);
+      const confidence = data.confidence || "Low";
+
+      statusBanner.className = "status-banner " + (isCartoon ? "cartoon" : "not-cartoon");
+      statusBannerTitle.textContent = isCartoon
+        ? "🎉 Yes! This looks like a cartoon."
+        : "📷 This does not look like a cartoon.";
+      statusBannerConfidence.className = "badge " + confidenceBadgeClass(confidence);
+      statusBannerConfidence.textContent = `Confidence: ${confidence}`;
+
+      cardsGrid.textContent = "";
+
+      FIELD_CONFIG.forEach((field) => {
+        const card = document.createElement("article");
+        card.className = "result-card" + (field.full ? " full-width" : "");
+
+        const header = document.createElement("div");
+        header.className = `card-header ${field.color}`;
+        header.textContent = `${field.icon} ${field.label}`;
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+
+        const value = data[field.key];
+
+        if (field.type === "bullets") {
+          const items = Array.isArray(value) ? value.filter(Boolean) : [];
+          if (items.length === 0) {
+            body.textContent = "None clearly visible.";
+          } else {
+            const list = document.createElement("ul");
+            list.className = "clue-list";
+            items.forEach((item) => {
+              const li = document.createElement("li");
+              li.textContent = String(item);
+              list.appendChild(li);
+            });
+            body.appendChild(list);
+          }
+        } else if (field.type === "chips") {
+          const items = Array.isArray(value) ? value.filter(Boolean) : [];
+          if (items.length === 0) {
+            body.textContent = "None listed.";
+          } else {
+            const chips = document.createElement("div");
+            chips.className = "chip-list";
+            items.forEach((item) => {
+              const chip = document.createElement("span");
+              chip.className = "chip";
+              chip.textContent = String(item);
+              chips.appendChild(chip);
+            });
+            body.appendChild(chips);
+          }
+        } else if (field.type === "bool") {
+          const badge = document.createElement("span");
+          badge.className = "badge " + (value ? "badge-yes" : "badge-no");
+          badge.textContent = value ? "Yes — Cartoon" : "No — Not a cartoon";
+          body.appendChild(badge);
+        } else if (field.type === "confidence") {
+          const badge = document.createElement("span");
+          badge.className = "badge " + confidenceBadgeClass(String(value));
+          badge.textContent = String(value || "Low");
+          body.appendChild(badge);
+        } else {
+          body.textContent = value ? String(value) : "Not specified.";
+        }
+
+        card.appendChild(header);
+        card.appendChild(body);
+        cardsGrid.appendChild(card);
+      });
+
+      resultsSection.classList.add("visible");
+      resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    imageInput.addEventListener("change", (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (file) {
+        handleFileSelected(file);
+      }
+    });
+
+    clearBtn.addEventListener("click", resetSelection);
+
+    ["dragenter", "dragover"].forEach((eventName) => {
+      uploadZone.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        uploadZone.classList.add("dragover");
+      });
+    });
+
+    ["dragleave", "drop"].forEach((eventName) => {
+      uploadZone.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        uploadZone.classList.remove("dragover");
+      });
+    });
+
+    uploadZone.addEventListener("drop", (event) => {
+      const files = event.dataTransfer && event.dataTransfer.files;
+      if (files && files.length > 0) {
+        handleFileSelected(files[0]);
+      }
+    });
+
+    identifyBtn.addEventListener("click", async () => {
+      if (!selectedFile) {
+        showError("Please upload an image first.");
+        return;
+      }
+
+      hideError();
+      setLoading(true);
+      resultsSection.classList.remove("visible");
+
+      const formData = new FormData();
+      formData.append("image", selectedFile);
+
+      try {
+        const response = await fetch("/identify", {
+          method: "POST",
+          body: formData
+        });
+
+        let payload = {};
+        try {
+          payload = await response.json();
+        } catch (_err) {
+          payload = {};
+        }
+
+        if (!response.ok) {
+          showError(payload.error || "Could not identify the image. Please try again.");
+          return;
+        }
+
+        renderResults(payload);
+      } catch (_networkErr) {
+        showError("Could not reach the server. Please check your internet connection and make sure the Flask app is running.");
+      } finally {
+        setLoading(false);
+      }
+    });
+  </script>
+</body>
+</html>
