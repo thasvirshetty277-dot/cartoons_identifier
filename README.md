@@ -33,3 +33,4 @@ A small Flask web application that uses Pillow and Gemini (`gemini-3.5-flash-lit
    python app.py
    ```
 6. Open `http://127.0.0.1:5000` in your browser.
+"# cartoons_identifier" 
